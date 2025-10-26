@@ -1,0 +1,78 @@
+image: gradle:9.0-jdk24
+
+.gradle.cache:
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - .gradle
+      - build
+
+.docker:
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_VERIFY: 1
+    DOCKER_CERT_PATH: "/certs/client"
+  image: docker
+  tags:
+    - dind
+  services:
+    - name: docker:dind
+      alias: docker
+  before_script:
+    - echo "$CI_JOB_TOKEN" | docker login gitlab.education.tbank.ru:443 -u gitlab-ci-token --password-stdin
+
+variables:
+  GITLAB_DOCKER_PROXY: gitlab.education.tbank.ru:443/backend-academy-java-2025/lecture-materials/dependency_proxy/containers
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_REF_PROTECTED == 'true'
+    - if: $CI_COMMIT_BRANCH == 'master'
+
+stages:
+  - build
+  - lint
+  - test
+  - acceptance
+
+Build:
+  stage: build
+  extends:
+    - .gradle.cache
+  script:
+    - chmod +x ./gradlew
+    - ./gradlew build -x test -x jacocoTestReport -x jacocoTestCoverageVerification
+  artifacts:
+    paths:
+      - build/libs/hw-3-log-analyzer-1.0.jar
+
+Run Linter:
+  stage: lint
+  script:
+    - chmod +x ./gradlew
+    - ./gradlew spotlessCheck
+
+Run Module Tests:
+  stage: test
+  extends:
+    - .gradle.cache
+  script:
+    - chmod +x ./gradlew
+    - ./gradlew clean check
+
+Run Black Box Tests:
+  stage: test
+  extends:
+    - .docker
+    - .gradle.cache
+  needs:
+    - job: Build
+      artifacts: true
+  dependencies:
+    - Build
+  script:
+    - chmod +x ./gradlew
+    - docker build -t app .
+    - chmod +x ./scripts/run_acceptance_tests.sh
+    - sh ./scripts/run_acceptance_tests.sh
