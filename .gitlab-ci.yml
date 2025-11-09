@@ -22,7 +22,7 @@ image: gradle:9.0-jdk24
     - echo "$CI_JOB_TOKEN" | docker login gitlab.education.tbank.ru:443 -u gitlab-ci-token --password-stdin
 
 variables:
-  GITLAB_DOCKER_PROXY: gitlab.education.tbank.ru:443/backend-academy-java-2025/lecture-materials/dependency_proxy/containers
+  GITLAB_DOCKER_PROXY: gitlab.education.tbank.ru:443/backend-academy-kotlin-2025/lecture-materials/dependency_proxy/containers
 
 workflow:
   rules:
