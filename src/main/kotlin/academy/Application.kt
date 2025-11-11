@@ -1,5 +1,7 @@
 package academy
 
+import java.io.FileNotFoundException
+import java.util.concurrent.Callable
 import kotlin.system.exitProcess
 import picocli.CommandLine
 import picocli.CommandLine.Command
@@ -10,7 +12,7 @@ import picocli.CommandLine.Command
     version = ["1.0"],
     mixinStandardHelpOptions = true,
 )
-class Application : Runnable {
+class Application : Callable<Int> {
     @CommandLine.Option(names = ["--path", "-p"], required = true, arity = "1..*")
     private var path: List<String> = mutableListOf()
 
@@ -26,12 +28,25 @@ class Application : Runnable {
     @CommandLine.Option(names = ["--to"], required = false)
     private var to: String? = null
 
-    override fun run() {
-        // реализуйте логику по парсингу лог-файлов
+    override fun call(): Int {
+        try {
+
+
+            return 0
+
+        } catch (e: IllegalArgumentException) {
+            println("Ошибка параметров: ${e.message}")
+            return 2
+        } catch (e: FileNotFoundException) {
+            println("Файл не найден: ${e.message}")
+            return 2
+        } catch (e: Exception) {
+            println("Непредвиденная ошибка: ${e.message}")
+            return 1
+        }
     }
 }
 
 fun main(args: Array<String>) {
-    val exitCode = CommandLine(Application()).execute(*args)
-    exitProcess(exitCode)
+    exitProcess(CommandLine(Application()).execute(*args))
 }
