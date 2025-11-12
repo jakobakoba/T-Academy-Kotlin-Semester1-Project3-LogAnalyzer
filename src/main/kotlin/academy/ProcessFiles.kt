@@ -1,10 +1,15 @@
 package academy
 
+import java.io.File
+import java.io.FileNotFoundException
+import java.nio.file.Files
+import java.nio.file.Paths
+
 fun processFiles(path: List<String>): List<LogEntry> {
     val list = mutableListOf<LogEntry>()
 
-    for (file in path){
-        val logEntries = if (file.startsWith("http")){
+    for (file in path) {
+        val logEntries = if (file.startsWith("http")) {
             processRemoteFile(file)
         } else {
             processLocalFile(file)
@@ -14,10 +19,25 @@ fun processFiles(path: List<String>): List<LogEntry> {
     return list
 }
 
-fun processRemoteFile(file: String) : List<LogEntry> {
+fun processRemoteFile(file: String): List<LogEntry> {
     return emptyList()
 }
 
 fun processLocalFile(file: String): List<LogEntry> {
-    return emptyList()
+    val fileObj = File(file)
+    if (!fileObj.exists()) {
+        throw FileNotFoundException(file)
+    }
+    if (!file.endsWith(".txt") && !file.endsWith(".log")) {
+        throw IllegalArgumentException("неподдерживаемый формат файла $file")
+    }
+    val logEntries = mutableListOf<LogEntry>()
+
+    Files.newBufferedReader(Paths.get(file)).use { reader ->
+        var line: String? = reader.readLine()
+        while (line != null) {
+            line = reader.readLine()
+        }
+    }
+    return logEntries
 }
