@@ -30,9 +30,8 @@ class Application : Callable<Int> {
 
     override fun call(): Int {
         try {
-
+            val logEntries = processFiles(path)
             return 0
-
         } catch (e: IllegalArgumentException) {
             println("Ошибка параметров: ${e.message}")
             return 2
