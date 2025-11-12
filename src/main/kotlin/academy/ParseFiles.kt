@@ -1,0 +1,27 @@
+package academy
+
+import org.apache.logging.log4j.LogManager
+import org.apache.logging.log4j.Logger
+
+private val logger: Logger = LogManager.getLogger()
+fun parseLine(line: String): LogEntry? {
+    val regex = """^(\S+) - (\S+) \[(.+?)\] "(.+?)" (\d+) (\d+) "(.*?)" "(.*?)"$""".toRegex()
+    val matchResult = regex.find(line)
+
+    return if (matchResult != null) {
+        val (remoteAddr, remoteUser, timeLocal, request, status, bodyBytesSent, httpReferer, httpUserAgent) = matchResult.destructured
+        LogEntry(
+            remoteAddr,
+            remoteUser,
+            timeLocal,
+            request,
+            status.toInt(),
+            bodyBytesSent.toInt(),
+            httpReferer,
+            httpUserAgent
+        )
+    } else {
+        logger.warn("Неправильный формат строки: $line")
+        null
+    }
+}
