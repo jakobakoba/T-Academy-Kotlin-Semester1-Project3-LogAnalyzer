@@ -31,7 +31,6 @@ class Application : Callable<Int> {
     override fun call(): Int {
         try {
 
-
             return 0
 
         } catch (e: IllegalArgumentException) {
