@@ -32,7 +32,7 @@ dependencies {
 }
 
 application {
-    mainClass.set("ApplicationKt")
+    mainClass.set("academy.ApplicationKt")
 }
 tasks.test {
     useJUnitPlatform()
@@ -41,7 +41,7 @@ tasks.jar {
     archiveBaseName.set("hw-3-log-analyzer")
     archiveVersion.set("1.0")
     manifest {
-        attributes["Main-Class"] = "ApplicationKt"
+        attributes["Main-Class"] = "academy.ApplicationKt"
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from({
