@@ -36,6 +36,10 @@ fun processLocalFile(file: String): List<LogEntry> {
     Files.newBufferedReader(Paths.get(file)).use { reader ->
         var line: String? = reader.readLine()
         while (line != null) {
+            val logEntry = parseLine(line)
+            if (logEntry != null){
+                logEntries.add(logEntry)
+            }
             line = reader.readLine()
         }
     }

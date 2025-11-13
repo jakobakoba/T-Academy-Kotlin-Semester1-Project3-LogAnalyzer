@@ -31,6 +31,9 @@ class Application : Callable<Int> {
     override fun call(): Int {
         try {
             val logEntries = processFiles(path)
+            logEntries.forEach { entry ->
+                println(entry)
+            }
             return 0
         } catch (e: IllegalArgumentException) {
             println("Ошибка параметров: ${e.message}")
