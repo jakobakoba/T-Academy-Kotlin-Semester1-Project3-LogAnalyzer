@@ -16,7 +16,7 @@ class Application : Callable<Int> {
     @CommandLine.Option(names = ["--path", "-p"], required = true, arity = "1..*")
     private var path: List<String> = mutableListOf()
 
-    @CommandLine.Option(names = ["--format", "-f"], required = false)
+    @CommandLine.Option(names = ["--format", "-f"], required = true)
     private var format = "json"
 
     @CommandLine.Option(names = ["--output", "-o"], required = true)
