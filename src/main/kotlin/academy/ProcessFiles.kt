@@ -12,18 +12,54 @@ fun processFiles(path: List<String>): List<LogEntry> {
         val logEntries = if (file.startsWith("http")) {
             processRemoteFile(file)
         } else {
-            processLocalFile(file)
+            processLocalFiles(file)
         }
         list.addAll(logEntries)
     }
     return list
 }
 
+fun processLocalFiles(filePath: String): List<LogEntry> {
+    val logEntries = mutableListOf<LogEntry>()
+    if (filePath.contains("*") || filePath.contains("?")) {
+        processFilePattern(filePath, logEntries)
+    } else {
+        logEntries.addAll(processSingleLocalFile(filePath))
+    }
+    return logEntries
+}
+
+fun processFilePattern(pattern: String, logEntries: MutableList<LogEntry>) {
+    try {
+        val path = Paths.get(pattern)
+        val parentDir = path.parent ?: Paths.get(".")
+        val fileNamePattern = path.fileName?.toString() ?: "*"
+
+
+        if (Files.exists(parentDir) && Files.isDirectory(parentDir)) {
+            Files.newDirectoryStream(parentDir, fileNamePattern).use { stream ->
+                stream.forEach { file ->
+                    val fileName = file.toString()
+                    if (fileName.endsWith(".txt") || fileName.endsWith(".log")) {
+                        try {
+                            logEntries.addAll(processSingleLocalFile(file.toString()))
+                        } catch (e: Exception) {
+                            println("Ошибка обработки файла ${file}: ${e.message}")
+                        }
+                    }
+                }
+            }
+        }
+    } catch (e: Exception) {
+        throw RuntimeException("Ошибка обработки шаблона $pattern: ${e.message}")
+    }
+}
+
 fun processRemoteFile(file: String): List<LogEntry> {
     return emptyList()
 }
 
-fun processLocalFile(file: String): List<LogEntry> {
+fun processSingleLocalFile(file: String): List<LogEntry> {
     val fileObj = File(file)
     if (!fileObj.exists()) {
         throw FileNotFoundException(file)
@@ -37,7 +73,7 @@ fun processLocalFile(file: String): List<LogEntry> {
         var line: String? = reader.readLine()
         while (line != null) {
             val logEntry = parseLine(line)
-            if (logEntry != null){
+            if (logEntry != null) {
                 logEntries.add(logEntry)
             }
             line = reader.readLine()
