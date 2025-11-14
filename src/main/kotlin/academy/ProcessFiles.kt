@@ -2,6 +2,9 @@ package academy
 
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URI
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -35,7 +38,6 @@ fun processFilePattern(pattern: String, logEntries: MutableList<LogEntry>) {
         val parentDir = path.parent ?: Paths.get(".")
         val fileNamePattern = path.fileName?.toString() ?: "*"
 
-
         if (Files.exists(parentDir) && Files.isDirectory(parentDir)) {
             Files.newDirectoryStream(parentDir, fileNamePattern).use { stream ->
                 stream.forEach { file ->
@@ -55,8 +57,37 @@ fun processFilePattern(pattern: String, logEntries: MutableList<LogEntry>) {
     }
 }
 
-fun processRemoteFile(file: String): List<LogEntry> {
-    return emptyList()
+fun processRemoteFile(url: String): List<LogEntry> {
+    try {
+        val connection = URI(url).toURL().openConnection() as HttpURLConnection
+        connection.requestMethod = "GET"
+        connection.connectTimeout = 5000
+        connection.readTimeout = 10000
+
+        when (connection.responseCode) {
+            404 -> throw FileNotFoundException("Удаленный файл не найден: $url (Http 404)")
+            in 400..499 -> throw IllegalArgumentException("Ошибка клиента")
+            in 500..599 -> throw IllegalArgumentException("Ошибка сервера")
+        }
+
+        val logEntries = mutableListOf<LogEntry>()
+
+        connection.getInputStream().bufferedReader().use { reader ->
+            var line: String? = reader.readLine()
+            while (line != null) {
+                val logEntry = parseLine(line)
+                if (logEntry != null) {
+                    logEntries.add(logEntry)
+                }
+                line = reader.readLine()
+            }
+        }
+        return logEntries
+    } catch (e: IOException) {
+        throw RuntimeException("Ошибка сетевого соединения при загрузке $url: ${e.message}")
+    } catch (e: Exception) {
+        throw RuntimeException("Ошибка обработки удаленного файла $url: ${e.message}")
+    }
 }
 
 fun processSingleLocalFile(file: String): List<LogEntry> {

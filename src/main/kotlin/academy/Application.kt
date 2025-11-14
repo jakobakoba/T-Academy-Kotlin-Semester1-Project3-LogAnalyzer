@@ -31,7 +31,7 @@ class Application : Callable<Int> {
     override fun call(): Int {
         try {
             val logEntries = processFiles(path)
-            logEntries.forEach { entry ->
+            logEntries.take(20).forEach { entry ->
                 println(entry)
             }
             return 0
