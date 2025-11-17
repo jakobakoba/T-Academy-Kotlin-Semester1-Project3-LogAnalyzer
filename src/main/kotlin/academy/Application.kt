@@ -30,26 +30,14 @@ class Application : Callable<Int> {
 
     override fun call(): Int {
         try {
-            when (format) {
-                "json" -> {
-                    if (!output.endsWith(".json")) {
-                        throw IllegalArgumentException("Для формата json файл должен иметь расширение .json")
-                    }
-                }
-
-                "markdown" -> {
-                    if (!output.endsWith(".md")) {
-                        throw IllegalArgumentException("Для формата markdown файл долежн иметь расширение .md")
-                    }
-                }
-
+            val logEntries = processFiles(path)
+            val formattedResults = when (format) {
+                "json" -> formatAsJson(logEntries)
+                "markdown" -> formatAsMarkdown(logEntries)
                 else -> throw IllegalArgumentException("Ожидаются форматы json или markdown")
             }
 
-            val logEntries = processFiles(path)
-            logEntries.take(20).forEach { entry ->
-                println(entry)
-            }
+            writeResultsToFile(formattedResults, output)
             return 0
         } catch (e: IllegalArgumentException) {
             println("Ошибка параметров: ${e.message}")
