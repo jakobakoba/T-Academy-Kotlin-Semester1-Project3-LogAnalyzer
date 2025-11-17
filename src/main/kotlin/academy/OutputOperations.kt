@@ -2,6 +2,22 @@ package academy
 
 import java.io.File
 
+data class ResponseSizeStats (
+    val average: Double,
+    val max: Double,
+    val p95: Double
+)
+
+data class ResouceCount(
+    val resource: String,
+    val count: Int
+)
+
+data class ResponseCodeCount (
+    val code: Int,
+    val count: Int
+)
+
 fun formatAsJson(logEntries: List<LogEntry>): String {
     return """
         totalRequestsCount: ${logEntries.size}

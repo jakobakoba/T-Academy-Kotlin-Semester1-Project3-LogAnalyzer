@@ -36,7 +36,6 @@ class Application : Callable<Int> {
                 "markdown" -> formatAsMarkdown(logEntries)
                 else -> throw IllegalArgumentException("Ожидаются форматы json или markdown")
             }
-
             writeResultsToFile(formattedResults, output)
             return 0
         } catch (e: IllegalArgumentException) {
