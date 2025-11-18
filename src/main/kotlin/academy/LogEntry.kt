@@ -9,4 +9,5 @@ data class LogEntry(
     val bodyBytesSent: Int,
     val httpReferer: String,
     val httpUserAgent: String,
+    val fileName: String? = null
 )

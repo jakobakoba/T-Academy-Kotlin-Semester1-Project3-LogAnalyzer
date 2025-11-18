@@ -1,22 +1,63 @@
 package academy
 
 import java.io.File
+import java.text.DecimalFormat
+import kotlin.math.roundToInt
 
-data class ResponseSizeStats (
+data class ResponseSizeStats(
     val average: Double,
     val max: Double,
     val p95: Double
 )
 
-data class ResouceCount(
+data class ResourceCount(
     val resource: String,
     val count: Int
 )
 
-data class ResponseCodeCount (
+data class ResponseCodeCount(
     val code: Int,
     val count: Int
 )
+
+fun extractResource(request: String): String {
+    val regex = """[A-Z]+\s+(.*?)\s+.*""".toRegex()
+    val matchResult = regex.find(request)
+    return matchResult?.groupValues?.get(1) ?: request
+}
+
+fun calculateResponseSizeStats(logEntries: List<LogEntry>): ResponseSizeStats {
+    val responseSizes = logEntries.map { it.bodyBytesSent.toDouble() }
+    if (responseSizes.isEmpty()) {
+        return ResponseSizeStats(0.0, 0.0, 0.0)
+    }
+    val averageSize = responseSizes.average()
+    val maxSize = responseSizes.maxOrNull() ?: 0.0
+
+    val p95 = if (responseSizes.isNotEmpty()) {
+        val sorted = responseSizes.sorted()
+        val index = (0.95 * (sorted.size - 1)).roundToInt()
+        sorted[index]
+    } else 0.0
+
+    return ResponseSizeStats(averageSize, maxSize, p95)
+}
+
+fun getTopResources(logEntries: List<LogEntry>): List<ResourceCount> {
+    return logEntries.map { entry ->
+        extractResource(entry.request)
+    }.groupingBy { it }.eachCount()
+        .toList()
+        .sortedByDescending { it.second }
+        .take(10)
+        .map { ResourceCount(it.first, it.second) }
+}
+
+fun getResponseCodeCounts(logEntries: List<LogEntry>): List<ResponseCodeCount> {
+    return logEntries.groupingBy { it.status }.eachCount()
+        .toList()
+        .map { ResponseCodeCount(it.first, it.second) }
+}
 
 fun formatAsJson(logEntries: List<LogEntry>): String {
     return """
@@ -24,11 +65,61 @@ fun formatAsJson(logEntries: List<LogEntry>): String {
     """.trimIndent()
 }
 
-fun formatAsMarkdown(logEntries: List<LogEntry>): String {
-    return """
-        #### Общая информация
+fun getStatusCodeName(code: Int): String {
+    return when (code) {
+        200 -> "OK"
+        201 -> "Created"
+        204 -> "No Content"
+        301 -> "Moved Permanently"
+        400 -> "Bad Request"
+        401 -> "Unauthorized"
+        403 -> "Forbidden"
+        404 -> "Not Found"
+        500 -> "Internal Server Error"
+        503 -> "Service Unavailable"
+        else -> "Unknown"
+    }
+}
 
-    """.trimIndent()
+fun formatAsMarkdown(logEntries: List<LogEntry>): String {
+    val files = logEntries.mapNotNull { it.fileName }.distinct()
+    val totalRequestCount = logEntries.size
+    val responseSizeStats = calculateResponseSizeStats(logEntries)
+    val responseCodes = getResponseCodeCounts(logEntries).sortedByDescending { it.count }
+    val resources = getTopResources(logEntries)
+
+    val df = DecimalFormat("0.##")
+
+    return buildString {
+        append("#### Общая информация\n")
+        append("\n")
+        append("|        Метрика        |     Значение |\n")
+        append("|:---------------------:|-------------:|\n")
+        append("|       Файл(-ы)        | `${files.joinToString(", ")}` |\n")
+        append("|    Начальная дата     |            - |\n")
+        append("|     Конечная дата     |            - |\n")
+        append("|  Количество запросов  |       $totalRequestCount |\n")
+        append("| Средний размер ответа |         ${df.format(responseSizeStats.average)}b |\n")
+        append("|  95p размера ответа   |         ${df.format(responseSizeStats.p95)}b |\n")
+
+        append("\n")
+        append("#### Запрашиваемые ресурсы\n")
+        append("\n")
+
+        append("|     Ресурс      | Количество |\n")
+        append("|:---------------:|-----------:|\n")
+        resources.forEach { (resource, count) ->
+            append("|  $resource  |     $count |\n")
+        }
+        append("\n")
+        append("#### Коды ответа\n")
+        append("\n")
+        append("| Код |          Имя          | Количество |\n")
+        append("|:---:|:---------------------:|-----------:|\n")
+        responseCodes.forEach { (code, count) ->
+            append("| $ |          ${getStatusCodeName(code)}           |       $count |\n")
+        }
+    }
 }
 
 fun writeResultsToFile(results: String, output: String) {

@@ -75,7 +75,7 @@ fun processRemoteFile(url: String): List<LogEntry> {
         connection.getInputStream().bufferedReader().use { reader ->
             var line: String? = reader.readLine()
             while (line != null) {
-                val logEntry = parseLine(line)
+                val logEntry = parseLine(line, url)
                 if (logEntry != null) {
                     logEntries.add(logEntry)
                 }
@@ -103,7 +103,7 @@ fun processSingleLocalFile(file: String): List<LogEntry> {
     Files.newBufferedReader(Paths.get(file)).use { reader ->
         var line: String? = reader.readLine()
         while (line != null) {
-            val logEntry = parseLine(line)
+            val logEntry = parseLine(line, file)
             if (logEntry != null) {
                 logEntries.add(logEntry)
             }
