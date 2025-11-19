@@ -77,6 +77,11 @@ fun getStatusCodeName(code: Int): String {
         404 -> "Not Found"
         500 -> "Internal Server Error"
         503 -> "Service Unavailable"
+        in 100..199 -> "Informational"
+        in 200..299 -> "Success"
+        in 300..399 -> "Redirection"
+        in 400..499 -> "Client Error"
+        in 500..599 -> "Server Error"
         else -> "Unknown"
     }
 }
@@ -117,7 +122,7 @@ fun formatAsMarkdown(logEntries: List<LogEntry>): String {
         append("| Код |          Имя          | Количество |\n")
         append("|:---:|:---------------------:|-----------:|\n")
         responseCodes.forEach { (code, count) ->
-            append("| $ |          ${getStatusCodeName(code)}           |       $count |\n")
+            append("| $code |          ${getStatusCodeName(code)}           |       $count |\n")
         }
     }
 }
