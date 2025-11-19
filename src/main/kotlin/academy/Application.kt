@@ -49,6 +49,11 @@ class Application : Callable<Int> {
                 throw IllegalArgumentException("Выходной файл уже существует")
             }
 
+            val parentDir = outputFile.parentFile ?: File(".")
+            if (!parentDir.canWrite()) {
+                throw IllegalArgumentException("Директория недоступна для записи")
+            }
+
             val logEntries = processFiles(path)
             val formattedResults = when (format) {
                 "json" -> formatAsJson(logEntries)
