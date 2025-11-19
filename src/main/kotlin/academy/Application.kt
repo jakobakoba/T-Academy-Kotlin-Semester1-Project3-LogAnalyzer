@@ -1,5 +1,6 @@
 package academy
 
+import java.io.File
 import java.io.FileNotFoundException
 import java.util.concurrent.Callable
 import kotlin.system.exitProcess
@@ -30,6 +31,24 @@ class Application : Callable<Int> {
 
     override fun call(): Int {
         try {
+            when (format) {
+                "json" -> {
+                    if (!output.endsWith(".json")) {
+                        throw IllegalArgumentException("Формат файла должен иметь расширение .json")
+                    }
+                }
+
+                "markdown" -> {
+                    if (!output.endsWith(".md")) {
+                        throw IllegalArgumentException("Формат файла должен иметь расширение .md")
+                    }
+                }
+            }
+            val outputFile = File(output)
+            if (outputFile.exists()) {
+                throw IllegalArgumentException("Выходной файл уже существует")
+            }
+
             val logEntries = processFiles(path)
             val formattedResults = when (format) {
                 "json" -> formatAsJson(logEntries)
