@@ -1,5 +1,9 @@
 package academy
 
+import java.time.LocalDateTime
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 
@@ -25,4 +29,10 @@ fun parseLine(line: String, fileName: String? = null): LogEntry? {
         logger.warn("Неправильный формат строки: $line")
         null
     }
+}
+
+fun parseNginxDate(nginxDate: String): LocalDateTime {
+    val formatter = DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH)
+    val zonedDateTime = ZonedDateTime.parse(nginxDate, formatter)
+    return zonedDateTime.toLocalDateTime()
 }

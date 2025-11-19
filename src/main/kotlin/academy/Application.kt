@@ -2,6 +2,8 @@ package academy
 
 import java.io.File
 import java.io.FileNotFoundException
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.concurrent.Callable
 import kotlin.system.exitProcess
 import picocli.CommandLine
@@ -54,10 +56,48 @@ class Application : Callable<Int> {
                 throw IllegalArgumentException("Директория недоступна для записи")
             }
 
+            var fromDate: LocalDate? = null
+            var toDate: LocalDate? = null
+
+            if (from != null) {
+                try {
+                    fromDate = LocalDate.parse(from, DateTimeFormatter.ISO_LOCAL_DATE)
+                } catch (_: Exception) {
+                    throw IllegalArgumentException("Неверный формат даты --from")
+                }
+            }
+            if (to != null) {
+                try {
+                    toDate = LocalDate.parse(to, DateTimeFormatter.ISO_LOCAL_DATE)
+                } catch (_: Exception) {
+                    throw IllegalArgumentException("Неверный формат даты --to")
+                }
+            }
+            if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
+                throw IllegalArgumentException("Дата --from больше чем --to")
+            }
+
             val logEntries = processFiles(path)
+            val filteredLogEntries = if (fromDate != null || toDate != null) {
+                logEntries.filter { entry ->
+                    val entryDate = parseNginxDate(entry.timeLocal).toLocalDate()
+                    var include = true
+
+                    if (fromDate != null) {
+                        include = include && !entryDate.isBefore(fromDate)
+                    }
+
+                    if (toDate != null) {
+                        include = include && !entryDate.isAfter(toDate)
+                    }
+                    include
+                }
+            } else {
+                logEntries
+            }
             val formattedResults = when (format) {
-                "json" -> formatAsJson(logEntries)
-                "markdown" -> formatAsMarkdown(logEntries)
+                "json" -> formatAsJson(filteredLogEntries)
+                "markdown" -> formatAsMarkdown(filteredLogEntries)
                 else -> throw IllegalArgumentException("Ожидаются форматы json или markdown")
             }
             writeResultsToFile(formattedResults, output)
