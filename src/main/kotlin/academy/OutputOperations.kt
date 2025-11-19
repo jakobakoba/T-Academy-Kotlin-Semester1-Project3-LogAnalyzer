@@ -60,9 +60,51 @@ fun getResponseCodeCounts(logEntries: List<LogEntry>): List<ResponseCodeCount> {
 }
 
 fun formatAsJson(logEntries: List<LogEntry>): String {
-    return """
-        totalRequestsCount: ${logEntries.size}
-    """.trimIndent()
+    val files = logEntries.mapNotNull { it.fileName }.distinct()
+    val totalRequestCount = logEntries.size
+    val responseSizeStats = calculateResponseSizeStats(logEntries)
+    val resources = getTopResources(logEntries)
+    val responseCodes = getResponseCodeCounts(logEntries)
+
+    val uniqueProtocols = logEntries.map { entry ->
+        val match = """.*?(HTTP/\d\.\d|grpc).*""".toRegex().find(entry.request)
+        match?.groupValues?.get(1) ?: "Unknown"
+    }.distinct()
+
+    val df = DecimalFormat("0.##")
+
+    return buildString {
+        append("{\n")
+        append("    \"files\": [\n")
+        append(files.joinToString(",\n") { "        \"$it\"" })
+        append("\n    ],\n")
+        append("    \"totalRequestsCount\": $totalRequestCount,\n")
+        append("    \"responseSizeInBytes\": {\n")
+        append("        \"average\": ${df.format(responseSizeStats.average)},\n")
+        append("        \"max\": ${df.format(responseSizeStats.max)},\n")
+        append("        \"p95\": ${df.format(responseSizeStats.p95)}\n")
+        append("    },\n")
+        append("    \"resources\": [\n")
+        append(resources.joinToString(",\n") { resource ->
+            "        {\n" +
+                "            \"resource\": \"${resource.resource}\",\n" +
+                "            \"totalRequestsCount\": ${resource.count}\n" +
+                "        }"
+        })
+        append("\n    ],\n")
+        append("    \"responseCodes\": [\n")
+        append(responseCodes.joinToString(",\n") { code ->
+            "        {\n" +
+                "            \"code\": ${code.code},\n" +
+                "            \"totalResponsesCount\": ${code.count}\n" +
+                "        }"
+        })
+        append("\n    ],\n")
+        append("    \"uniqueProtocols\": [\n")
+        append(uniqueProtocols.joinToString(",\n") { "        \"$it\"" })
+        append("\n    ]\n")
+        append("}")
+    }
 }
 
 fun getStatusCodeName(code: Int): String {
