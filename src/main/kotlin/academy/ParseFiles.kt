@@ -32,7 +32,7 @@ fun parseLine(line: String, fileName: String? = null): LogEntry? {
 }
 
 fun parseNginxDate(nginxDate: String): LocalDateTime {
-    val formatter = DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH)
+    val formatter = DateTimeFormatter.ofPattern("d/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH)
     val zonedDateTime = ZonedDateTime.parse(nginxDate, formatter)
     return zonedDateTime.toLocalDateTime()
 }

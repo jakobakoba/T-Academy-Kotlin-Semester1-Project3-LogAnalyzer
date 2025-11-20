@@ -2,7 +2,9 @@ package academy
 
 import java.io.File
 import java.text.DecimalFormat
-import kotlin.math.roundToInt
+import java.time.DayOfWeek
+import java.time.format.DateTimeFormatter
+import kotlin.math.round
 
 data class ResponseSizeStats(
     val average: Double,
@@ -18,6 +20,13 @@ data class ResourceCount(
 data class ResponseCodeCount(
     val code: Int,
     val count: Int
+)
+
+data class DailyRequestStat(
+    val date: String,
+    val weekday: String,
+    val count: Int,
+    val percentage: Double
 )
 
 fun extractResource(request: String): String {
@@ -36,10 +45,18 @@ fun calculateResponseSizeStats(logEntries: List<LogEntry>): ResponseSizeStats {
 
     val p95 = if (responseSizes.isNotEmpty()) {
         val sorted = responseSizes.sorted()
-        val index = (0.95 * (sorted.size - 1)).roundToInt()
-        sorted[index]
+        val n = sorted.size
+        val x = 0.95 * (n - 1) + 1
+        when {
+            x <= 1 -> sorted[0]
+            x >= n -> sorted[n - 1]
+            else -> {
+                val floorIndex = kotlin.math.floor(x).toInt() - 1
+                val fractionalPart = x % 1
+                sorted[floorIndex] + fractionalPart * (sorted[floorIndex + 1] - sorted[floorIndex])
+            }
+        }
     } else 0.0
-
     return ResponseSizeStats(averageSize, maxSize, p95)
 }
 
@@ -59,19 +76,60 @@ fun getResponseCodeCounts(logEntries: List<LogEntry>): List<ResponseCodeCount> {
         .map { ResponseCodeCount(it.first, it.second) }
 }
 
+fun calculatePerDate(logEntries: List<LogEntry>): List<DailyRequestStat> {
+    if (logEntries.isEmpty()) return emptyList()
+    val outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+    val totalRequests = logEntries.size.toDouble()
+
+    val validEntries = logEntries.filter { entry ->
+        try {
+            parseNginxDate(entry.timeLocal)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    val dateCounts = validEntries.groupingBy { entry ->
+        parseNginxDate(entry.timeLocal).toLocalDate()
+    }.eachCount()
+
+    return dateCounts.map { (date, count) ->
+        val formattedDate = date.format(outputFormatter)
+        val weekday = when (date.dayOfWeek) {
+            DayOfWeek.MONDAY -> "Monday"
+            DayOfWeek.TUESDAY -> "Tuesday"
+            DayOfWeek.WEDNESDAY -> "Wednesday"
+            DayOfWeek.THURSDAY -> "Thursday"
+            DayOfWeek.FRIDAY -> "Friday"
+            DayOfWeek.SATURDAY -> "Saturday"
+            DayOfWeek.SUNDAY -> "Sunday"
+        }
+        val percentage = round(count.toDouble() / totalRequests * 100 * 100) / 100.0
+
+        DailyRequestStat(formattedDate, weekday, count, percentage)
+    }.sortedBy { it.date }
+}
+
 fun formatAsJson(logEntries: List<LogEntry>): String {
-    val files = logEntries.mapNotNull { it.fileName }.distinct()
+    val files = logEntries.mapNotNull { it.fileName }
+        .map { fileName ->
+            File(fileName).name
+        }
+        .distinct()
     val totalRequestCount = logEntries.size
     val responseSizeStats = calculateResponseSizeStats(logEntries)
     val resources = getTopResources(logEntries)
     val responseCodes = getResponseCodeCounts(logEntries)
+    val requestsPerDate = calculatePerDate(logEntries)
 
     val uniqueProtocols = logEntries.map { entry ->
         val match = """.*?(HTTP/\d\.\d|grpc).*""".toRegex().find(entry.request)
         match?.groupValues?.get(1) ?: "Unknown"
     }.distinct()
 
-    val df = DecimalFormat("0.##")
+    val dfWithDecimal = DecimalFormat("0.0#")
+    val dfPercentage = DecimalFormat("0.##")
 
     return buildString {
         append("{\n")
@@ -80,9 +138,9 @@ fun formatAsJson(logEntries: List<LogEntry>): String {
         append("\n    ],\n")
         append("    \"totalRequestsCount\": $totalRequestCount,\n")
         append("    \"responseSizeInBytes\": {\n")
-        append("        \"average\": ${df.format(responseSizeStats.average)},\n")
-        append("        \"max\": ${df.format(responseSizeStats.max)},\n")
-        append("        \"p95\": ${df.format(responseSizeStats.p95)}\n")
+        append("        \"average\": ${dfWithDecimal.format(responseSizeStats.average)},\n")
+        append("        \"max\": ${dfWithDecimal.format(responseSizeStats.max)},\n")
+        append("        \"p95\": ${dfWithDecimal.format(responseSizeStats.p95)}\n")
         append("    },\n")
         append("    \"resources\": [\n")
         append(resources.joinToString(",\n") { resource ->
@@ -97,6 +155,16 @@ fun formatAsJson(logEntries: List<LogEntry>): String {
             "        {\n" +
                 "            \"code\": ${code.code},\n" +
                 "            \"totalResponsesCount\": ${code.count}\n" +
+                "        }"
+        })
+        append("\n    ],\n")
+        append("    \"requestsPerDate\": [\n")
+        append(requestsPerDate.joinToString(",\n") { stat ->
+            "        {\n" +
+                "            \"date\": \"${stat.date}\",\n" +
+                "            \"weekday\": \"${stat.weekday}\",\n" +
+                "            \"totalRequestsCount\": ${stat.count},\n" +
+                "            \"totalRequestsPercentage\": ${dfPercentage.format(stat.percentage)}\n" +
                 "        }"
         })
         append("\n    ],\n")
