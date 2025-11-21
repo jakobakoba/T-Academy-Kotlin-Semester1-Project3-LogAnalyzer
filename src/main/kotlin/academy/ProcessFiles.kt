@@ -65,8 +65,7 @@ fun processRemoteFile(url: String): List<LogEntry> {
         connection.readTimeout = 10000
 
         when (connection.responseCode) {
-            404 -> throw FileNotFoundException("Удаленный файл не найден: $url (Http 404)")
-            in 400..499 -> throw IllegalArgumentException("Ошибка клиента")
+            in 400..499 -> throw FileNotFoundException("Удаленный файл не найден")
             in 500..599 -> throw IllegalArgumentException("Ошибка сервера")
         }
 
