@@ -1,8 +1,10 @@
 package academy.acceptance
 
 import academy.Application
+import java.io.File
 import java.util.stream.Stream
 import kotlin.test.assertEquals
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -14,27 +16,35 @@ import org.junit.jupiter.params.provider.ValueSource
 import picocli.CommandLine
 
 class ArgumentValidationTest {
+    private var outputFile: String? = null
+
+    @AfterEach
+    fun cleanup() {
+        outputFile?.let { File(it).delete() }
+        outputFile = null
+    }
+
     @Test
     @DisplayName("На вход передан несуществующий локальный файл")
     fun test1() {
+        outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
             "-p", "testfile.txt",
             "-f", "json",
-            "-o", "results.json"
+            "-o", outputFile
         )
-
         assertEquals(2, exitCode)
     }
 
     @Test
     @DisplayName("На вход передан несуществующий удаленный файл")
     fun test2() {
+        outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
-            "-p", "http://github.com/testfile.log",
+            "-p", "https://raw.githubusercontent.com/elastic/testexample1.log",
             "-f", "json",
-            "-o", "results.json"
+            "-o", outputFile
         )
-
         assertEquals(2, exitCode)
     }
 
@@ -42,12 +52,12 @@ class ArgumentValidationTest {
     @ValueSource(strings = [".docx"])
     @DisplayName("На вход передан файл в неподдерживаемом формате")
     fun test3(extension: String) {
+        outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
             "-p", "testfile$extension",
             "-f", "json",
-            "-o", "results.json"
+            "-o", outputFile
         )
-
         assertEquals(2, exitCode)
     }
 
@@ -55,8 +65,15 @@ class ArgumentValidationTest {
     @NullAndEmptySource
     @ValueSource(strings = ["2025.01.01 10:30", "today"])
     @DisplayName("На вход переданы невалидные параметры --from / --to - {0}")
-    fun test4(from: String) {
-        fail<Any>("Not implemented yet")
+    fun test4(from: String?) {
+        outputFile = "results.json"
+        val exitCode = CommandLine(Application()).execute(
+            "-p", "testfile.log",
+            "-f", "json",
+            "-o", outputFile,
+            "--from", from ?: ""
+        )
+        assertEquals(2, exitCode)
     }
 
     @ParameterizedTest

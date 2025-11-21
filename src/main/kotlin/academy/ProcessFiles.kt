@@ -88,7 +88,7 @@ fun processRemoteFile(url: String): List<LogEntry> {
         }
         return logEntries
     } catch (e: IOException) {
-        throw RuntimeException("Ошибка сетевого соединения при загрузке $url: ${e.message}")
+        throw FileNotFoundException("Ошибка сетевого соединения при загрузке $url: ${e.message}")
     } catch (e: Exception) {
         throw RuntimeException("Ошибка обработки удаленного файла $url: ${e.message}")
     }
