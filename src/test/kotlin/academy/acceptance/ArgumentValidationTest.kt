@@ -42,7 +42,13 @@ class ArgumentValidationTest {
     @ValueSource(strings = [".docx"])
     @DisplayName("На вход передан файл в неподдерживаемом формате")
     fun test3(extension: String) {
-        fail<Any>("Not implemented yet")
+        val exitCode = CommandLine(Application()).execute(
+            "-p", "testfile$extension",
+            "-f", "json",
+            "-o", "results.json"
+        )
+
+        assertEquals(2, exitCode)
     }
 
     @ParameterizedTest

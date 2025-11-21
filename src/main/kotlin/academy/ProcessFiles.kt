@@ -46,11 +46,16 @@ fun processFilePattern(pattern: String, logEntries: MutableList<LogEntry>) {
                         try {
                             logEntries.addAll(processSingleLocalFile(file.toString()))
                         } catch (e: Exception) {
-                            println("Ошибка обработки файла ${file}: ${e.message}")
+                            throw RuntimeException("Ошибка обработки файла ${file}: ${e.message}")
                         }
                     }
                 }
             }
+            if (logEntries.isEmpty()) {
+                throw FileNotFoundException("Нет найдено файлов с поддерживаемым форматом")
+            }
+        } else {
+            throw FileNotFoundException("Директория не существует")
         }
     } catch (e: Exception) {
         throw RuntimeException("Ошибка обработки шаблона $pattern: ${e.message}")
