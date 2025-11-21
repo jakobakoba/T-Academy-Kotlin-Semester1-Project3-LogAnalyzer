@@ -5,7 +5,6 @@ import java.io.File
 import java.util.stream.Stream
 import kotlin.test.assertEquals
 import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -134,13 +133,28 @@ class ArgumentValidationTest {
     @ValueSource(strings = ["--input", "--filter"])
     @DisplayName("На вход передан неподдерживаемый параметр \"{0}\"")
     fun test9(argument: String) {
-        fail<Any>("Not implemented yet")
+        outputFile = "results.json"
+        val exitCode = CommandLine(Application()).execute(
+            "-p", "testfile.log",
+            "-f", "json",
+            "-o", outputFile,
+            argument, "fortest"
+        )
+        assertEquals(2, exitCode)
     }
 
     @Test
     @DisplayName("Значение параметра --from больше, чем значение параметра --to")
     fun test10() {
-        fail<Any?>("Not implemented yet")
+        outputFile = "results.json"
+        val exitCode = CommandLine(Application()).execute(
+            "-p", "testfile.log",
+            "-f", "json",
+            "-o", outputFile,
+            "--from", "2025-03-01",
+            "--to", "2025-02-01"
+        )
+        assertEquals(2, exitCode)
     }
 
     private companion object {
