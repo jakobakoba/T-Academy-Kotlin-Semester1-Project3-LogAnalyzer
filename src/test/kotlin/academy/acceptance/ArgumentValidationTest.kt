@@ -80,7 +80,13 @@ class ArgumentValidationTest {
     @ValueSource(strings = ["txt"])
     @DisplayName("Результаты запрошены в неподдерживаемом формате {0}")
     fun test5(format: String) {
-        fail<Any>("Not implemented yet")
+        outputFile = "results.json"
+        val exitCode = CommandLine(Application()).execute(
+            "-p", "testfile.log",
+            "-f", format,
+            "-o", outputFile,
+        )
+        assertEquals(2, exitCode)
     }
 
     @ParameterizedTest
