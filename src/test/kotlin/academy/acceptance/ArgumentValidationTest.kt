@@ -93,20 +93,41 @@ class ArgumentValidationTest {
     @MethodSource("test6ArgumentsSource")
     @DisplayName("По пути в аргументе --output указан файл с некоректным расширением")
     fun test6(format: String, output: String?) {
-        fail<Any>("Not implemented yet")
+        outputFile = output
+        val exitCode = CommandLine(Application()).execute(
+            "-p", "testfile.log",
+            "-f", format,
+            "-o", outputFile,
+        )
+        assertEquals(2, exitCode)
     }
 
     @Test
     @DisplayName("По пути в аргументе --output уже существует файл")
     fun test7() {
-        fail<Any>("Not implemented yet")
+        outputFile = "results.json"
+        File(outputFile).createNewFile()
+        val exitCode = CommandLine(Application()).execute(
+            "-p", "testfile.log",
+            "-f", "json",
+            "-o", outputFile,
+        )
+        assertEquals(2, exitCode)
     }
 
     @ParameterizedTest
     @ValueSource(strings = ["--path", "--output", "--format", "-p", "-o", "-f"])
     @DisplayName("На вход не передан обязательный параметр \"{0}\"")
     fun test8(argument: String) {
-        fail<Any>("Not implemented yet")
+        outputFile = "results.json"
+        val args = when (argument) {
+            "--path", "-p" -> arrayOf("-f", "json", "-o", outputFile ?: "")
+            "--format", "-f" -> arrayOf("-p", "testfile.log", "-o", outputFile ?: "")
+            "--output", "-o" -> arrayOf("-p", "testfile.log", "-f", "json")
+            else -> arrayOf()
+        }
+        val exitCode = CommandLine(Application()).execute(*args)
+        assertEquals(2, exitCode)
     }
 
     @ParameterizedTest
