@@ -3,6 +3,7 @@ package academy
 import java.io.File
 import java.text.DecimalFormat
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.math.round
 
@@ -196,7 +197,7 @@ fun getStatusCodeName(code: Int): String {
     }
 }
 
-fun formatAsMarkdown(logEntries: List<LogEntry>): String {
+fun formatAsMarkdown(logEntries: List<LogEntry>, fromDate: LocalDate? = null, toDate: LocalDate? = null): String {
     val files = logEntries.mapNotNull { it.fileName }.distinct()
     val totalRequestCount = logEntries.size
     val responseSizeStats = calculateResponseSizeStats(logEntries)
@@ -211,8 +212,8 @@ fun formatAsMarkdown(logEntries: List<LogEntry>): String {
         append("|        Метрика        |     Значение |\n")
         append("|:---------------------:|-------------:|\n")
         append("|       Файл(-ы)        | `${files.joinToString(", ")}` |\n")
-        append("|    Начальная дата     |            - |\n")
-        append("|     Конечная дата     |            - |\n")
+        append("|    Начальная дата     |  ${fromDate?.toString() ?: "-"} |\n")
+        append("|     Конечная дата     |  ${toDate?.toString() ?: "-"} |\n")
         append("|  Количество запросов  |       $totalRequestCount |\n")
         append("| Средний размер ответа |         ${df.format(responseSizeStats.average)}b |\n")
         append("|  95p размера ответа   |         ${df.format(responseSizeStats.p95)}b |\n")

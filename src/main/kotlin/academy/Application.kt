@@ -97,7 +97,7 @@ class Application : Callable<Int> {
             }
             val formattedResults = when (format) {
                 "json" -> formatAsJson(filteredLogEntries)
-                "markdown" -> formatAsMarkdown(filteredLogEntries)
+                "markdown" -> formatAsMarkdown(filteredLogEntries, fromDate, toDate)
                 else -> throw IllegalArgumentException("Ожидаются форматы json или markdown")
             }
             writeResultsToFile(formattedResults, output)
