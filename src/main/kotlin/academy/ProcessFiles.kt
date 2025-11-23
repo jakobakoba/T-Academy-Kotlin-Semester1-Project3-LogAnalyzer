@@ -10,7 +10,6 @@ import java.nio.file.Paths
 
 fun processFiles(path: List<String>): List<LogEntry> {
     val list = mutableListOf<LogEntry>()
-
     for (file in path) {
         val logEntries = if (file.startsWith("http")) {
             processRemoteFile(file)
