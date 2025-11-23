@@ -40,30 +40,36 @@ fun formatAsJson(logEntries: List<LogEntry>): String {
         append("        \"p95\": ${dfWithDecimal.format(responseSizeStats.p95)}\n")
         append("    },\n")
         append("    \"resources\": [\n")
-        append(resources.joinToString(",\n") { resource ->
-            "        {\n" +
-                "            \"resource\": \"${resource.resource}\",\n" +
-                "            \"totalRequestsCount\": ${resource.count}\n" +
-                "        }"
-        })
+        append(
+            resources.joinToString(",\n") { resource ->
+                "        {\n" +
+                    "            \"resource\": \"${resource.resource}\",\n" +
+                    "            \"totalRequestsCount\": ${resource.count}\n" +
+                    "        }"
+            },
+        )
         append("\n    ],\n")
         append("    \"responseCodes\": [\n")
-        append(responseCodes.joinToString(",\n") { code ->
-            "        {\n" +
-                "            \"code\": ${code.code},\n" +
-                "            \"totalResponsesCount\": ${code.count}\n" +
-                "        }"
-        })
+        append(
+            responseCodes.joinToString(",\n") { code ->
+                "        {\n" +
+                    "            \"code\": ${code.code},\n" +
+                    "            \"totalResponsesCount\": ${code.count}\n" +
+                    "        }"
+            },
+        )
         append("\n    ],\n")
         append("    \"requestsPerDate\": [\n")
-        append(requestsPerDate.joinToString(",\n") { stat ->
-            "        {\n" +
-                "            \"date\": \"${stat.date}\",\n" +
-                "            \"weekday\": \"${stat.weekday}\",\n" +
-                "            \"totalRequestsCount\": ${stat.count},\n" +
-                "            \"totalRequestsPercentage\": ${dfPercentage.format(stat.percentage)}\n" +
-                "        }"
-        })
+        append(
+            requestsPerDate.joinToString(",\n") { stat ->
+                "        {\n" +
+                    "            \"date\": \"${stat.date}\",\n" +
+                    "            \"weekday\": \"${stat.weekday}\",\n" +
+                    "            \"totalRequestsCount\": ${stat.count},\n" +
+                    "            \"totalRequestsPercentage\": ${dfPercentage.format(stat.percentage)}\n" +
+                    "        }"
+            },
+        )
         append("\n    ],\n")
         append("    \"uniqueProtocols\": [\n")
         append(uniqueProtocols.joinToString(",\n") { "        \"$it\"" })

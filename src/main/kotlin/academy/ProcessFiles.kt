@@ -45,7 +45,7 @@ fun processFilePattern(pattern: String, logEntries: MutableList<LogEntry>) {
                         try {
                             logEntries.addAll(processSingleLocalFile(file.toString()))
                         } catch (e: Exception) {
-                            throw RuntimeException("Ошибка обработки файла ${file}: ${e.message}")
+                            throw RuntimeException("Ошибка обработки файла $file: ${e.message}")
                         }
                     }
                 }

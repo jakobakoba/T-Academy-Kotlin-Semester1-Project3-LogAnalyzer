@@ -32,7 +32,9 @@ fun calculateResponseSizeStats(logEntries: List<LogEntry>): ResponseSizeStats {
                 sorted[floorIndex] + fractionalPart * (sorted[floorIndex + 1] - sorted[floorIndex])
             }
         }
-    } else 0.0
+    } else {
+        0.0
+    }
     return ResponseSizeStats(averageSize, maxSize, p95)
 }
 

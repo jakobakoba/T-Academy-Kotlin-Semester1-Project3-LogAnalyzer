@@ -14,9 +14,12 @@ class LogFileParsingTest {
     fun localFileProcessingTest() {
         val outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
-            "-p", "testfile1.log",
-            "-f", "json",
-            "-o", outputFile
+            "-p",
+            "testfile1.log",
+            "-f",
+            "json",
+            "-o",
+            outputFile,
         )
         assertEquals(0, exitCode)
         assertTrue(File(outputFile).exists())
@@ -34,7 +37,7 @@ class LogFileParsingTest {
             "-f",
             "json",
             "-o",
-            outputFile
+            outputFile,
         )
         assertEquals(0, exitCode)
         assertTrue(File(outputFile).exists())
@@ -55,7 +58,7 @@ class LogFileParsingTest {
             "-f", "json",
             "-o", outputFile,
             "--from", "2015-05-17",
-            "--to", "2015-05-17"
+            "--to", "2015-05-17",
         )
         assertEquals(0, exitCode)
         assertTrue(File(outputFile).exists())
@@ -67,9 +70,12 @@ class LogFileParsingTest {
     fun damagedLocalFileProcessingTest() {
         val outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
-            "-p", "testfile2broken.log",
-            "-f", "json",
-            "-o", outputFile,
+            "-p",
+            "testfile2broken.log",
+            "-f",
+            "json",
+            "-o",
+            outputFile,
         )
         assertEquals(0, exitCode)
         assertTrue(File(outputFile).exists())

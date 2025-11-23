@@ -28,9 +28,12 @@ class ArgumentValidationTest {
     fun test1() {
         outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
-            "-p", "testfile.txt",
-            "-f", "json",
-            "-o", outputFile
+            "-p",
+            "testfile.txt",
+            "-f",
+            "json",
+            "-o",
+            outputFile,
         )
         assertEquals(2, exitCode)
     }
@@ -40,9 +43,12 @@ class ArgumentValidationTest {
     fun test2() {
         outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
-            "-p", "https://raw.githubusercontent.com/elastic/testexample1.log",
-            "-f", "json",
-            "-o", outputFile
+            "-p",
+            "https://raw.githubusercontent.com/elastic/testexample1.log",
+            "-f",
+            "json",
+            "-o",
+            outputFile,
         )
         assertEquals(2, exitCode)
     }
@@ -53,9 +59,12 @@ class ArgumentValidationTest {
     fun test3(extension: String) {
         outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
-            "-p", "testfile$extension",
-            "-f", "json",
-            "-o", outputFile
+            "-p",
+            "testfile$extension",
+            "-f",
+            "json",
+            "-o",
+            outputFile,
         )
         assertEquals(2, exitCode)
     }
@@ -67,10 +76,14 @@ class ArgumentValidationTest {
     fun test4(from: String?) {
         outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
-            "-p", "testfile.log",
-            "-f", "json",
-            "-o", outputFile,
-            "--from", from ?: ""
+            "-p",
+            "testfile.log",
+            "-f",
+            "json",
+            "-o",
+            outputFile,
+            "--from",
+            from ?: "",
         )
         assertEquals(2, exitCode)
     }
@@ -81,9 +94,12 @@ class ArgumentValidationTest {
     fun test5(format: String) {
         outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
-            "-p", "testfile.log",
-            "-f", format,
-            "-o", outputFile,
+            "-p",
+            "testfile.log",
+            "-f",
+            format,
+            "-o",
+            outputFile,
         )
         assertEquals(2, exitCode)
     }
@@ -94,9 +110,12 @@ class ArgumentValidationTest {
     fun test6(format: String, output: String?) {
         outputFile = output
         val exitCode = CommandLine(Application()).execute(
-            "-p", "testfile.log",
-            "-f", format,
-            "-o", outputFile,
+            "-p",
+            "testfile.log",
+            "-f",
+            format,
+            "-o",
+            outputFile,
         )
         assertEquals(2, exitCode)
     }
@@ -107,9 +126,12 @@ class ArgumentValidationTest {
         outputFile = "results.json"
         File(outputFile).createNewFile()
         val exitCode = CommandLine(Application()).execute(
-            "-p", "testfile.log",
-            "-f", "json",
-            "-o", outputFile,
+            "-p",
+            "testfile.log",
+            "-f",
+            "json",
+            "-o",
+            outputFile,
         )
         assertEquals(2, exitCode)
     }
@@ -135,10 +157,14 @@ class ArgumentValidationTest {
     fun test9(argument: String) {
         outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
-            "-p", "testfile.log",
-            "-f", "json",
-            "-o", outputFile,
-            argument, "fortest"
+            "-p",
+            "testfile.log",
+            "-f",
+            "json",
+            "-o",
+            outputFile,
+            argument,
+            "fortest",
         )
         assertEquals(2, exitCode)
     }
@@ -152,7 +178,7 @@ class ArgumentValidationTest {
             "-f", "json",
             "-o", outputFile,
             "--from", "2025-03-01",
-            "--to", "2025-02-01"
+            "--to", "2025-02-01",
         )
         assertEquals(2, exitCode)
     }

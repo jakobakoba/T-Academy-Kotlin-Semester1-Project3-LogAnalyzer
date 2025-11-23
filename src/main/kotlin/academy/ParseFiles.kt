@@ -13,8 +13,10 @@ fun parseLine(line: String, fileName: String? = null): LogEntry? {
     val matchResult = regex.find(line)
 
     return if (matchResult != null) {
-        val (remoteAddr, remoteUser, timeLocal, request, status, bodyBytesSent,
-            httpReferer, httpUserAgent) = matchResult.destructured
+        val (
+            remoteAddr, remoteUser, timeLocal, request, status, bodyBytesSent,
+            httpReferer, httpUserAgent,
+        ) = matchResult.destructured
 
         try {
             parseNginxDate(timeLocal)
@@ -51,7 +53,7 @@ fun parseLine(line: String, fileName: String? = null): LogEntry? {
             bodyBytesSent.toInt(),
             httpReferer,
             httpUserAgent,
-            fileName
+            fileName,
         )
     } else {
         logger.warn("Неправильный формат строки: $line")

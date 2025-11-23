@@ -14,9 +14,12 @@ class StatsCalculationTest {
     fun statsCalculationTest() {
         val outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
-            "-p", "testfile1.log",
-            "-f", "json",
-            "-o", outputFile
+            "-p",
+            "testfile1.log",
+            "-f",
+            "json",
+            "-o",
+            outputFile,
         )
         assertEquals(0, exitCode)
         assertTrue(File(outputFile).exists())
@@ -29,6 +32,5 @@ class StatsCalculationTest {
         assertTrue(content.contains("\"responseCodes\""))
 
         File(outputFile).delete()
-
     }
 }
