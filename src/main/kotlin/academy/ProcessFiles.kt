@@ -65,8 +65,8 @@ fun processRemoteFile(url: String): List<LogEntry> {
     try {
         val connection = URI(url).toURL().openConnection() as HttpURLConnection
         connection.requestMethod = "GET"
-        connection.connectTimeout = 5000
-        connection.readTimeout = 10000
+        connection.connectTimeout = 10000
+        connection.readTimeout = 3600000
 
         when (connection.responseCode) {
             in 400..499 -> throw FileNotFoundException("Удаленный файл не найден")
