@@ -29,7 +29,8 @@ class LogFileParsingTest {
         val outputFile = "results.json"
         val exitCode = CommandLine(Application()).execute(
             "-p",
-            "https://gist.githubusercontent.com/jakobakoba/cb4591ebb8a180a9bb899314a4d4351d/raw/d0e1430eda845e8e65d6c327483ccd361697e229/tacademynginx.log",
+            "https://gist.githubusercontent.com/jakobakoba/cb4591ebb8a180a9bb899314a4d4351d/" +
+                "raw/d0e1430eda845e8e65d6c327483ccd361697e229/tacademynginx.log",
             "-f",
             "json",
             "-o",
